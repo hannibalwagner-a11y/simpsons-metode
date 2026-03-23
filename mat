@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+    <meta charset="UTF-8">
+    <title>Simpsons Metode</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        input, textarea, button { margin: 5px 0; width: 100%; }
+        .container { max-width: 700px; margin: auto; }
+        .result { margin-top: 20px; font-weight: bold; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Numerisk Integration (Simpsons metode)</h1>
+
+    <h2>1. Funktion</h2>
+    <label>f(x):</label>
+    <input id="func" placeholder="fx: Math.sin(x) + x*x">
+
+    <label>a (start):</label>
+    <input id="a" type="number">
+
+    <label>b (slut):</label>
+    <input id="b" type="number">
+
+    <label>Antal delintervaller (lige tal):</label>
+    <input id="n" type="number">
+
+    <button onclick="integrateFunction()">Beregn (funktion)</button>
+
+    <h2>2. Datasæt</h2>
+    <label>Indtast punkter (x,y) én pr. linje:</label>
+    <textarea id="data" rows="6" placeholder="0,1\n1,2\n2,3"></textarea>
+
+    <button onclick="integrateData()">Beregn (data)</button>
+
+    <div class="result" id="result"></div>
+</div>
+
+<script>
+function simpson(f, a, b, n) {
+    if (n % 2 !== 0) {
+        alert("n skal være lige!");
+        return null;
+    }
+
+    let h = (b - a) / n;
+    let sum = f(a) + f(b);
+
+    for (let i = 1; i < n; i++) {
+        let x = a + i * h;
+        sum += (i % 2 === 0 ? 2 : 4) * f(x);
+    }
+
+    return (h / 3) * sum;
+}
+
+function integrateFunction() {
+    try {
+        let fStr = document.getElementById("func").value;
+        let a = parseFloat(document.getElementById("a").value);
+        let b = parseFloat(document.getElementById("b").value);
+        let n = parseInt(document.getElementById("n").value);
+
+        let f = new Function("x", "return " + fStr);
+        let result = simpson(f, a, b, n);
+
+        document.getElementById("result").innerText = "Resultat: " + result;
+    } catch (e) {
+        alert("Fejl i funktion!");
+    }
+}
+
+function integrateData() {
+    try {
+        let lines = document.getElementById("data").value.trim().split("\n");
+        let x = [], y = [];
+
+        for (let line of lines) {
+            let parts = line.split(",");
+            x.push(parseFloat(parts[0]));
+            y.push(parseFloat(parts[1]));
+        }
+
+        let n = x.length - 1;
+        if (n % 2 !== 0) {
+            alert("Antal intervaller skal være lige (ulige antal punkter)");
+            return;
+        }
+
+        let h = (x[n] - x[0]) / n;
+        let sum = y[0] + y[n];
+
+        for (let i = 1; i < n; i++) {
+            sum += (i % 2 === 0 ? 2 : 4) * y[i];
+        }
+
+        let result = (h / 3) * sum;
+        document.getElementById("result").innerText = "Resultat: " + result;
+    } catch (e) {
+        alert("Fejl i data!");
+    }
+}
+</script>
+</body>
+</html>
